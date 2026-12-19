@@ -47,15 +47,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # GitHub's ubuntu runners ship the Android SDK preinstalled
+      # (ANDROID_HOME). The old setup-android action now fails trying to
+      # install the removed legacy `tools` package, so use sdkmanager directly.
       - name: Install Android platform, build-tools and NDK 26
         run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort | tail -1)"
+          echo "sdkmanager: $SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
           echo "ANDROID_NDK_HOME=$(ls -d $ANDROID_HOME/ndk/*/ | sort | tail -1)" >> "$GITHUB_ENV"
+          cat "$GITHUB_ENV" | tail -2
 
       - name: Build Rust library for Android (arm64 + x86_64)
         run: |
