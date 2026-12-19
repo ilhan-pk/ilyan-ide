@@ -260,8 +260,8 @@ fn jni_call_string(
     string_args: &[&str],
     activity_arg: Option<&AndroidAppHandle>,
 ) -> Result<String, String> {
-    use jni::objects::{JClass, JObject, JString};
-    use jni::{JValue, JavaVM};
+    use jni::objects::{JClass, JObject, JString, JValue};
+    use jni::JavaVM;
 
     let vm = unsafe { JavaVM::from_raw(app.vm_as_ptr() as *mut jni::sys::JavaVM) }
         .map_err(|e| format!("JavaVM unavailable: {e}"))?;
@@ -321,7 +321,7 @@ fn jni_call_string(
         let obj = ret.l().map_err(|e| err(env, e))?;
         let jstr = JString::from(obj);
         let java_str = env.get_string(&jstr).map_err(|e| err(env, e))?;
-        Ok(java_str.to_owned())
+        Ok(String::from(java_str.to_owned()))
     })(&mut guard);
 
     std::mem::forget(activity);
