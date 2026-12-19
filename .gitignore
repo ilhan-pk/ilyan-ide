@@ -1,0 +1,10 @@
+/target
+android/app/src/main/jniLibs/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/gradlew
+android/gradle/wrapper/gradle-wrapper.properties
+android/gradle/wrapper/gradle-wrapper.jar
+dist/
+*.apk
